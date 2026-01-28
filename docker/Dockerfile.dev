@@ -1,0 +1,32 @@
+# Development Dockerfile with hot reload and debugging tools
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    git \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY pyproject.toml README.md ./
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install -e ".[dev,ml,docs]"
+
+# Copy source code
+COPY . .
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app/src
+
+# Expose ports
+EXPOSE 8000 8888 5000
+
+# Default command for development
+CMD ["python", "-m", "ml_template"]
